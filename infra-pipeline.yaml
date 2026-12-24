@@ -29,7 +29,7 @@ stages:
 
     condition: |
       or(
-        eq(variables['Build.SourceBranch'], 'refs/heads/feature/updatedcode'),
+        eq(variables['Build.SourceBranch'], 'refs/heads/feature/code'),
         eq(variables['Build.SourceBranch'], 'refs/heads/main')
       )
 
