@@ -58,14 +58,13 @@ stages:
 
     # Terraform Format Check
     - task: TerraformTask@5
-      displayName: Terraform Format Check
       inputs:
-        provider: azurerm
-        command: custom
+        provider: 'azurerm'
+        command: 'custom'
         workingDirectory: '$(workdir)'
-        outputTo: console
-        customCommand: fmt
-        commandOptions: '-check -recursive'
+        outputTo: 'console'
+        customCommand: 'fmt -check -recursive'
+        environmentServiceNameAzureRM: 'devopsinsider-svc'
 
     # Terraform Plan
     - task: TerraformTask@5
