@@ -31,7 +31,6 @@ public_ip = {
     pip-allocation-method = "Static"
   }
 }
-
 vm = {
   dev_vm = {
     subnet-name               = "dev-subnet"
@@ -54,7 +53,6 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "dev-nsg"
   }
-<<<<<<< HEAD
   dev_vm_Query = {
     subnet-name               = "dev-subnet"
     vnet-name                 = "dev-vnet"
@@ -77,6 +75,4 @@ vm = {
     nsg-name                  = "dev-nsg"
   }
 }
-=======
-  }
->>>>>>> main
+
