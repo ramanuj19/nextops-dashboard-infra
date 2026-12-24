@@ -21,8 +21,8 @@ subnet = {
     vnet-name        = "dev-vnet"
     rg-name          = "dev-rg"
   }
-  dev-subnet01 = {
-    subnet-name      = "dev-subnet-q"
+  dev-subnet-backend = {
+    subnet-name      = "dev-subnet-backend"
     address_prefixes = ["10.0.2.0/24"]
     vnet-name        = "dev-vnet"
     rg-name          = "dev-rg"
@@ -36,14 +36,13 @@ public_ip = {
     rg-name               = "dev-rg"
     pip-allocation-method = "Static"
   }
-  dev-public-ip01 = {
-    pip-name              = "dev-public-ip-q"
+  dev-public-ip-backend = {
+    pip-name              = "dev-public-ip-backend"
     rg-location           = "Central India"
     rg-name               = "dev-rg"
     pip-allocation-method = "Static"
   }
 }
-
 
 vm = {
   dev_vm = {
@@ -67,25 +66,25 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "dev-nsg"
   }
-  dev_vm_Query = {
-    subnet-name               = "dev-subnet-q"
+  dev_vm_backend = {
+    subnet-name               = "dev-subnet-backend"
     vnet-name                 = "dev-vnet"
     rg-name                   = "dev-rg"
     rg-location               = "Central India"
-    pip-name                  = "dev-public-ip-q"
-    nic-name                  = "dev-nic-q"
-    nic-ipconfig-name         = "dev-nic-ip-qonfig-q"
+    pip-name                  = "dev-public-ip-backend"
+    nic-name                  = "dev-nic-backend"
+    nic-ipconfig-name         = "dev-nic-ipconfig-backend"
     nic-private-ip-allocation = "Dynamic"
-    vm-name                   = "dev-vm-q"
+    vm-name                   = "dev-vm-backend"
     vm-location               = "Central India"
     vm-rg                     = "dev-rg"
-    vm-nic                    = "dev-nic-q"
+    vm-nic                    = "dev-nic-backend"
     vm-size                   = "Standard_B4als_v2"
-    vm-os-disk-name           = "dev_os_disk"
+    vm-os-disk-name           = "dev_os_disk_backend"
     vm-os-disk-caching        = "ReadWrite"
     vm-os-disk-storage-type   = "Standard_LRS"
     vm-admin-username         = "adminuser"
     vm-admin-password         = "P@ssw0rd123!"
-    nsg-name                  = "dev-nsg"
+    nsg-name                  = "dev-nsg-backend"
   }
 }
