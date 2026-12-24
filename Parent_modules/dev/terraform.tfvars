@@ -54,4 +54,29 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "dev-nsg"
   }
+<<<<<<< HEAD
+  dev_vm_Query = {
+    subnet-name               = "dev-subnet"
+    vnet-name                 = "dev-vnet"
+    rg-name                   = "dev-rg"
+    rg-location               = "Central India"
+    pip-name                  = "dev-public-ip"
+    nic-name                  = "dev-nic"
+    nic-ipconfig-name         = "dev-nic-ipconfig"
+    nic-private-ip-allocation = "Dynamic"
+    vm-name                   = "dev-vm"
+    vm-location               = "Central India"
+    vm-rg                     = "dev-rg"
+    vm-nic                    = "dev-nic"
+    vm-size                   = "Standard_B4als_v2"
+    vm-os-disk-name           = "dev_os_disk"
+    vm-os-disk-caching        = "ReadWrite"
+    vm-os-disk-storage-type   = "Standard_LRS"
+    vm-admin-username         = "adminuser"
+    vm-admin-password         = "P@ssw0rd123!"
+    nsg-name                  = "dev-nsg"
   }
+}
+=======
+  }
+>>>>>>> main

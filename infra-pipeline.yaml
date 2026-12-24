@@ -1,5 +1,7 @@
-
-trigger: none
+trigger:
+  branches:
+    include:
+      - main 
 
 pool:
   name: agentdevopsinsider
