@@ -73,7 +73,7 @@ stages:
         provider: azurerm
         command: plan
         workingDirectory: '$(workdir)'
-        commandOptions: '-var-file=${{ parameters.environment }}.tfvars'
+        commandOptions: '-var-file=terraform.tfvars'
         environmentServiceNameAzureRM: 'devopsinsider-svc'
 
 
@@ -144,5 +144,5 @@ stages:
         provider: azurerm
         command: apply
         workingDirectory: '$(workdir)'
-        commandOptions: '-var-file=${{ parameters.environment }}.tfvars -auto-approve'
+        commandOptions: '-var-file=terraform.tfvars -auto-approve'
         environmentServiceNameAzureRM: 'devopsinsider-svc'
