@@ -1,3 +1,4 @@
+
 trigger: none
 
 pool:
@@ -18,13 +19,13 @@ variables:
 
 stages:
 
-# Stage 1: Init, Validate and Plan
+# Stage 1: Init, Validate, Format and Plan
 - stage: Init_validate_plan
-  displayName: Init_validate_plan
+  displayName: Init, Validate, Format and Plan
 
   jobs:
   - job: Init_validate_plan
-    displayName: Init_validate_plan
+    displayName: Init, Validate, Format and Plan
 
     condition: |
       or(
@@ -33,6 +34,8 @@ stages:
       )
 
     steps:
+
+    # Terraform Init
     - task: TerraformTask@5
       displayName: Terraform Init
       inputs:
@@ -45,6 +48,7 @@ stages:
         backendAzureRmContainerName: 'tfstate'
         backendAzureRmKey: '${{ parameters.environment }}.tfstate'
 
+    # Terraform Validate
     - task: TerraformTask@5
       displayName: Terraform Validate
       inputs:
@@ -52,16 +56,18 @@ stages:
         command: validate
         workingDirectory: '$(workdir)'
 
+    # Terraform Format Check
     - task: TerraformTask@5
-      displayName: Terraform Format
+      displayName: Terraform Format Check
       inputs:
         provider: azurerm
         command: custom
         workingDirectory: '$(workdir)'
         outputTo: console
         customCommand: fmt
-        environmentServiceNameAzureRM: 'devopsinsider-svc'
+        commandOptions: '-check -recursive'
 
+    # Terraform Plan
     - task: TerraformTask@5
       displayName: Terraform Plan
       inputs:
@@ -75,6 +81,7 @@ stages:
 # Stage 2: Manual Approval
 - stage: Manual_Approval
   displayName: Manual Approval
+
   dependsOn: Init_validate_plan
 
   condition: |
@@ -85,18 +92,25 @@ stages:
 
   jobs:
   - job: Approval
+    displayName: Terraform Apply Approval
     pool: server
+
+    timeoutInMinutes: 1440
+
     steps:
     - task: ManualValidation@1
+      displayName: Manual Validation
+      timeoutInMinutes: 1440
       inputs:
         notifyUsers: 'ramanujsingh84@gmail.com'
-        instructions: 'Please approve Terraform Apply'
+        instructions: 'Please review the Terraform Plan and approve Terraform Apply.'
         onTimeout: reject
 
 
-# Stage 3: Apply
+# Stage 3: Terraform Apply
 - stage: Terraform_Apply
   displayName: Terraform Apply
+
   dependsOn: Manual_Approval
 
   condition: |
@@ -110,6 +124,8 @@ stages:
     displayName: Terraform Apply
 
     steps:
+
+    # Terraform Init
     - task: TerraformTask@5
       displayName: Terraform Init
       inputs:
@@ -122,11 +138,12 @@ stages:
         backendAzureRmContainerName: 'tfstate'
         backendAzureRmKey: '${{ parameters.environment }}.tfstate'
 
+    # Terraform Apply
     - task: TerraformTask@5
       displayName: Terraform Apply
       inputs:
         provider: azurerm
         command: apply
         workingDirectory: '$(workdir)'
-        commandOptions: '-var-file=${{ parameters.environment }}.tfvars'
+        commandOptions: '-var-file=${{ parameters.environment }}.tfvars -auto-approve'
         environmentServiceNameAzureRM: 'devopsinsider-svc'
