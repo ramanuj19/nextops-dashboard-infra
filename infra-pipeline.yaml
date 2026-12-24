@@ -56,16 +56,16 @@ stages:
         command: validate
         workingDirectory: '$(workdir)'
 
-    # Terraform Format Check
     - task: TerraformTask@5
+      displayName: 'Terraform Format Check'
       inputs:
         provider: 'azurerm'
         command: 'custom'
         workingDirectory: '$(workdir)'
+        commandOptions: '-check -recursive'
         outputTo: 'console'
-        customCommand: 'fmt -check -recursive'
+        customCommand: 'fmt'
         environmentServiceNameAzureRM: 'devopsinsider-svc'
-
     # Terraform Plan
     - task: TerraformTask@5
       displayName: Terraform Plan
