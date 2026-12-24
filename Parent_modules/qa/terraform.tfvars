@@ -1,34 +1,46 @@
 rg = {
-  qa_rg = {
-    name     = "qa-rg"
-    location = "South India"
+  qa-rg = {
+    rg-name     = "qa-rg"
+    rg-location = "South India"
   }
 }
 
 vnet = {
-  qa_vnet = {
-    vnet_name          = "qa-vnet"
-    vnet_address_space = ["10.1.0.0/16"]
-    vnet_location      = "South India"
-    vnet_rg            = "qa-rg"
+  qa-vnet = {
+    vnet-name     = "qa-vnet"
+    address_space = ["10.1.0.0/16"]
+    rg-location   = "South India"
+    rg-name       = "qa-rg"
   }
 }
 
 subnet = {
-  qa_subnet = {
-    subnet_name             = "qa-subnet"
-    subnet_address_prefixes = ["10.1.1.0/24"]
-    subnet_vnet             = "qa-vnet"
-    subnet_rg               = "qa-rg"
+  qa-subnet = {
+    subnet-name      = "qa-subnet"
+    address_prefixes = ["10.1.1.0/24"]
+    vnet-name        = "qa-vnet"
+    rg-name          = "qa-rg"
+  }
+  qa-subnet-backend = {
+    subnet-name      = "qa-subnet-backend"
+    address_prefixes = ["10.1.2.0/24"]
+    vnet-name        = "qa-vnet"
+    rg-name          = "qa-rg"
   }
 }
 
 public_ip = {
-  qa_public_ip = {
-    public_ip_name              = "qa-public-ip"
-    public_ip_location          = "South India"
-    public_ip_rg                = "qa-rg"
-    public_ip_allocation_method = "Static"
+  qa-public-ip = {
+    pip-name              = "qa-public-ip"
+    rg-location           = "South India"
+    rg-name               = "qa-rg"
+    pip-allocation-method = "Static"
+  }
+  qa-public-ip-backend = {
+    pip-name              = "qa-public-ip-backend"
+    rg-location           = "South India"
+    rg-name               = "qa-rg"
+    pip-allocation-method = "Static"
   }
 }
 
@@ -53,5 +65,26 @@ vm = {
     vm-admin-username         = "adminuser"
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "qa-nsg"
+  }
+  qa_vm_backend = {
+    subnet-name               = "qa-subnet-backend"
+    vnet-name                 = "qa-vnet"
+    rg-name                   = "qa-rg"
+    rg-location               = "South India"
+    pip-name                  = "qa-public-ip-backend"
+    nic-name                  = "qa-nic-backend"
+    nic-ipconfig-name         = "qa-nic-ipconfig-backend"
+    nic-private-ip-allocation = "Dynamic"
+    vm-name                   = "qa-vm-backend"
+    vm-location               = "South India"
+    vm-rg                     = "qa-rg"
+    vm-nic                    = "qa-nic-backend"
+    vm-size                   = "Standard_B4als_v2"
+    vm-os-disk-name           = "qa_os_disk_backend"
+    vm-os-disk-caching        = "ReadWrite"
+    vm-os-disk-storage-type   = "Standard_LRS"
+    vm-admin-username         = "adminuser"
+    vm-admin-password         = "P@ssw0rd123!"
+    nsg-name                  = "qa-nsg-backend"
   }
 }

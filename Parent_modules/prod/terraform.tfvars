@@ -1,38 +1,48 @@
 rg = {
-  prod_rg = {
-    name     = "prod_rg"
-    location = "South India"
+  prod-rg = {
+    rg-name     = "prod-rg"
+    rg-location = "South India"
   }
 }
 
 vnet = {
-  prod_vnet = {
-    vnet_name          = "prod_vnet"
-    vnet_address_space = ["10.2.0.0/16"]
-    vnet_location      = "South India"
-    vnet_rg            = "prod_rg"
+  prod-vnet = {
+    vnet-name     = "prod-vnet"
+    address_space = ["10.2.0.0/16"]
+    rg-location   = "South India"
+    rg-name       = "prod-rg"
   }
 }
 
 subnet = {
-  prod_subnet = {
-    subnet_name             = "prod_subnet"
-    subnet_address_prefixes = ["10.2.1.0/24"]
-    subnet_vnet             = "prod_vnet"
-    subnet_rg               = "prod_rg"
+  prod-subnet = {
+    subnet-name      = "prod-subnet"
+    address_prefixes = ["10.2.1.0/24"]
+    vnet-name        = "prod-vnet"
+    rg-name          = "prod-rg"
+  }
+  prod-subnet-backend = {
+    subnet-name      = "prod-subnet-backend"
+    address_prefixes = ["10.2.2.0/24"]
+    vnet-name        = "prod-vnet"
+    rg-name          = "prod-rg"
   }
 }
 
 public_ip = {
-  prod_public_ip = {
-    public_ip_name              = "prod_public_ip"
-    public_ip_location          = "South India"
-    public_ip_rg                = "prod_rg"
-    public_ip_allocation_method = "Static"
+  prod-public-ip = {
+    pip-name              = "prod-public-ip"
+    rg-location           = "South India"
+    rg-name               = "prod-rg"
+    pip-allocation-method = "Static"
   }
-
+  prod-public-ip-backend = {
+    pip-name              = "prod-public-ip-backend"
+    rg-location           = "South India"
+    rg-name               = "prod-rg"
+    pip-allocation-method = "Static"
+  }
 }
-
 
 vm = {
   prod_vm = {
@@ -55,5 +65,26 @@ vm = {
     vm-admin-username         = "adminuser"
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "prod-nsg"
+  }
+  prod_vm_backend = {
+    subnet-name               = "prod-subnet-backend"
+    vnet-name                 = "prod-vnet"
+    rg-name                   = "prod-rg"
+    rg-location               = "South India"
+    pip-name                  = "prod-public-ip-backend"
+    nic-name                  = "prod-nic-backend"
+    nic-ipconfig-name         = "prod-nic-ipconfig-backend"
+    nic-private-ip-allocation = "Dynamic"
+    vm-name                   = "prod-vm-backend"
+    vm-location               = "South India"
+    vm-rg                     = "prod-rg"
+    vm-nic                    = "prod-nic-backend"
+    vm-size                   = "Standard_B4als_v2"
+    vm-os-disk-name           = "prod_os_disk_backend"
+    vm-os-disk-caching        = "ReadWrite"
+    vm-os-disk-storage-type   = "Standard_LRS"
+    vm-admin-username         = "adminuser"
+    vm-admin-password         = "P@ssw0rd123!"
+    nsg-name                  = "prod-nsg-backend"
   }
 }
