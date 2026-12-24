@@ -4,8 +4,9 @@ module "rg" {
 }
 
 module "vnet" {
-  source = "../../Child_modules/azurerm_virtual_network"
-  vnet   = var.vnet
+  source     = "../../Child_modules/azurerm_virtual_network"
+  vnet       = var.vnet
+  depends_on = [module.rg]
 }
 
 module "subnet" {
