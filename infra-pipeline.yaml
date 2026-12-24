@@ -1,3 +1,132 @@
 trigger: none
-pool:agentdevopsinsider
+
+pool:
+  name: agentdevopsinsider
+
+parameters:
+- name: environment
+  displayName: Select environment
+  type: string
+  default: dev
+  values:
+  - dev
+  - qa
+  - prod
+
+variables:
+  workdir: '$(System.DefaultWorkingDirectory)/Parent_modules/${{ parameters.environment }}'
+
 stages:
+
+# Stage 1: Init, Validate and Plan
+- stage: Init_validate_plan
+  displayName: Init_validate_plan
+
+  jobs:
+  - job: Init_validate_plan
+    displayName: Init_validate_plan
+
+    condition: |
+      or(
+        eq(variables['Build.SourceBranch'], 'refs/heads/feature/updatedcode'),
+        eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      )
+
+    steps:
+    - task: TerraformTask@5
+      displayName: Terraform Init
+      inputs:
+        provider: azurerm
+        command: init
+        workingDirectory: '$(workdir)'
+        backendServiceArm: 'devopsinsider-svc'
+        backendAzureRmResourceGroupName: 'rg-terraform-backend'
+        backendAzureRmStorageAccountName: 'satfnextops2026'
+        backendAzureRmContainerName: 'tfstate'
+        backendAzureRmKey: '${{ parameters.environment }}.tfstate'
+
+    - task: TerraformTask@5
+      displayName: Terraform Validate
+      inputs:
+        provider: azurerm
+        command: validate
+        workingDirectory: '$(workdir)'
+
+    - task: TerraformTask@5
+      displayName: Terraform Format
+      inputs:
+        provider: azurerm
+        command: custom
+        workingDirectory: '$(workdir)'
+        outputTo: console
+        customCommand: fmt
+        environmentServiceNameAzureRM: 'devopsinsider-svc'
+
+    - task: TerraformTask@5
+      displayName: Terraform Plan
+      inputs:
+        provider: azurerm
+        command: plan
+        workingDirectory: '$(workdir)'
+        commandOptions: '-var-file=${{ parameters.environment }}.tfvars'
+        environmentServiceNameAzureRM: 'devopsinsider-svc'
+
+
+# Stage 2: Manual Approval
+- stage: Manual_Approval
+  displayName: Manual Approval
+  dependsOn: Init_validate_plan
+
+  condition: |
+    and(
+      succeeded(),
+      eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    )
+
+  jobs:
+  - job: Approval
+    pool: server
+    steps:
+    - task: ManualValidation@1
+      inputs:
+        notifyUsers: 'ramanujsingh84@gmail.com'
+        instructions: 'Please approve Terraform Apply'
+        onTimeout: reject
+
+
+# Stage 3: Apply
+- stage: Terraform_Apply
+  displayName: Terraform Apply
+  dependsOn: Manual_Approval
+
+  condition: |
+    and(
+      succeeded(),
+      eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    )
+
+  jobs:
+  - job: Apply
+    displayName: Terraform Apply
+
+    steps:
+    - task: TerraformTask@5
+      displayName: Terraform Init
+      inputs:
+        provider: azurerm
+        command: init
+        workingDirectory: '$(workdir)'
+        backendServiceArm: 'devopsinsider-svc'
+        backendAzureRmResourceGroupName: 'rg-terraform-backend'
+        backendAzureRmStorageAccountName: 'satfnextops2026'
+        backendAzureRmContainerName: 'tfstate'
+        backendAzureRmKey: '${{ parameters.environment }}.tfstate'
+
+    - task: TerraformTask@5
+      displayName: Terraform Apply
+      inputs:
+        provider: azurerm
+        command: apply
+        workingDirectory: '$(workdir)'
+        commandOptions: '-var-file=${{ parameters.environment }}.tfvars'
+        environmentServiceNameAzureRM: 'devopsinsider-svc'
