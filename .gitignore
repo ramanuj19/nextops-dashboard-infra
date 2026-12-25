@@ -1,0 +1,10 @@
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+tfplan
+secret.tfvars
+*.auto.tfvars
+override.tf
+*_override.tf
