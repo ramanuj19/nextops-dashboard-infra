@@ -88,3 +88,20 @@ vm = {
     nsg-name                  = "dev-nsg-backend"
   }
 }
+postgresql_server = {
+  dev_pgsql_server = {
+    name                          = "nextops-dev-psql-server"
+    rg-name                       = "dev-rg"
+    rg-location                   = "Central India"
+    version                       = "17"
+    public_network_access_enabled = true
+    administrator_login           = "nextopsadmin"
+    administrator_password        = "PassWord!"
+    sku_name                      = "B_Standard_B2s"
+    storage_mb                    = 32768
+    db-name                       = "nextops-dev-db"
+    start_ip_address              = "0.0.0.0"
+    end_ip_address                = "255.255.255.255"
+    firewall_rule_name            = "allow-self-hosted-agent"
+  }
+}

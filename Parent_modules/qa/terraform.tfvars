@@ -88,3 +88,21 @@ vm = {
     nsg-name                  = "qa-nsg-backend"
   }
 }
+
+postgresql_server = {
+  qa_pgsql_server = {
+    name                          = "nextops-qa-psql-server"
+    rg-name                       = "qa-rg"
+    rg-location                   = "South India"
+    version                       = "17"
+    public_network_access_enabled = true
+    administrator_login           = "nextopsadmin"
+    administrator_password        = "PassWord!"
+    sku_name                      = "B_Standard_B2s"
+    storage_mb                    = 32768
+    db-name                       = "nextops-qa-db"
+    start_ip_address              = "0.0.0.0"
+    end_ip_address                = "255.255.255.255"
+    firewall_rule_name            = "allow-self-hosted-agent"
+  }
+}
