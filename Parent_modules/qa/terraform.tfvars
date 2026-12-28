@@ -66,6 +66,7 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "qa-nsg"
   }
+  /*
   qa_vm_backend = {
     subnet-name               = "qa-subnet-backend"
     vnet-name                 = "qa-vnet"
@@ -87,8 +88,9 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "qa-nsg-backend"
   }
+  */
 }
-
+/*
 postgresql_server = {
   qa_pgsql_server = {
     name                          = "nextops-qa-psql-server"
@@ -107,3 +109,4 @@ postgresql_server = {
     firewall_rule_name            = "allow-self-hosted-agent"
   }
 }
+*/

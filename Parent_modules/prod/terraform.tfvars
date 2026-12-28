@@ -66,6 +66,7 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "prod-nsg"
   }
+  /*
   prod_vm_backend = {
     subnet-name               = "prod-subnet-backend"
     vnet-name                 = "prod-vnet"
@@ -87,7 +88,9 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "prod-nsg-backend"
   }
+  */
 }
+/*
 postgresql_server = {
   prod_pgsql_server = {
     name                          = "nextops-prod-psql-server"
@@ -106,3 +109,4 @@ postgresql_server = {
     firewall_rule_name            = "allow-self-hosted-agent"
   }
 }
+*/
