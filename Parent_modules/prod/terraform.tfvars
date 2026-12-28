@@ -1,7 +1,7 @@
 rg = {
   prod-rg = {
     rg-name     = "prod-rg"
-    rg-location = "South India"
+    rg-location = "Central India"
   }
 }
 
@@ -9,7 +9,7 @@ vnet = {
   prod-vnet = {
     vnet-name     = "prod-vnet"
     address_space = ["10.2.0.0/16"]
-    rg-location   = "South India"
+    rg-location   = "Central India"
     rg-name       = "prod-rg"
   }
 }
@@ -32,13 +32,13 @@ subnet = {
 public_ip = {
   prod-public-ip = {
     pip-name              = "prod-public-ip"
-    rg-location           = "South India"
+    rg-location           = "Central India"
     rg-name               = "prod-rg"
     pip-allocation-method = "Static"
   }
   prod-public-ip-backend = {
     pip-name              = "prod-public-ip-backend"
-    rg-location           = "South India"
+    rg-location           = "Central India"
     rg-name               = "prod-rg"
     pip-allocation-method = "Static"
   }
@@ -49,13 +49,13 @@ vm = {
     subnet-name               = "prod-subnet"
     vnet-name                 = "prod-vnet"
     rg-name                   = "prod-rg"
-    rg-location               = "South India"
+    rg-location               = "Central India"
     pip-name                  = "prod-public-ip"
     nic-name                  = "prod-nic"
     nic-ipconfig-name         = "prod-nic-ipconfig"
     nic-private-ip-allocation = "Dynamic"
     vm-name                   = "prod-vm"
-    vm-location               = "South India"
+    vm-location               = "Central India"
     vm-rg                     = "prod-rg"
     vm-nic                    = "prod-nic"
     vm-size                   = "Standard_B4als_v2"
@@ -70,13 +70,13 @@ vm = {
     subnet-name               = "prod-subnet-backend"
     vnet-name                 = "prod-vnet"
     rg-name                   = "prod-rg"
-    rg-location               = "South India"
+    rg-location               = "Central India"
     pip-name                  = "prod-public-ip-backend"
     nic-name                  = "prod-nic-backend"
     nic-ipconfig-name         = "prod-nic-ipconfig-backend"
     nic-private-ip-allocation = "Dynamic"
     vm-name                   = "prod-vm-backend"
-    vm-location               = "South India"
+    vm-location               = "Central India"
     vm-rg                     = "prod-rg"
     vm-nic                    = "prod-nic-backend"
     vm-size                   = "Standard_B4als_v2"
@@ -92,7 +92,7 @@ postgresql_server = {
   prod_pgsql_server = {
     name                          = "nextops-prod-psql-server"
     rg-name                       = "prod-rg"
-    rg-location                   = "South India"
+    rg-location                   = "Central India"
     version                       = "17"
     public_network_access_enabled = true
     administrator_login           = "nextopsadmin"
