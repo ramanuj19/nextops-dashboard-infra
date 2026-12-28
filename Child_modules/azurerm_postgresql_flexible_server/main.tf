@@ -13,6 +13,7 @@ resource "azurerm_postgresql_flexible_server" "postgresql" {
   administrator_login           = each.value.administrator_login
   administrator_password        = each.value.administrator_password
   sku_name                      = each.value.sku_name
+  zone                          = each.value.zone
   storage_mb                    = each.value.storage_mb
 }
 #2. Allow pgcrypto extension

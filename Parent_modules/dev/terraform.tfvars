@@ -58,7 +58,7 @@ vm = {
     vm-location               = "Central India"
     vm-rg                     = "dev-rg"
     vm-nic                    = "dev-nic"
-    vm-size                   = "Standard_B4als_v2"
+    vm-size                   = "Standard_B2als_v2"
     vm-os-disk-name           = "dev_os_disk"
     vm-os-disk-caching        = "ReadWrite"
     vm-os-disk-storage-type   = "Standard_LRS"
@@ -66,6 +66,7 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "dev-nsg"
   }
+  /*
   dev_vm_backend = {
     subnet-name               = "dev-subnet-backend"
     vnet-name                 = "dev-vnet"
@@ -87,7 +88,9 @@ vm = {
     vm-admin-password         = "P@ssw0rd123!"
     nsg-name                  = "dev-nsg-backend"
   }
+  */
 }
+/*
 postgresql_server = {
   dev_pgsql_server = {
     name                          = "nextops-dev-psql-server"
@@ -98,6 +101,7 @@ postgresql_server = {
     administrator_login           = "nextopsadmin"
     administrator_password        = "PassWord!"
     sku_name                      = "GP_Standard_D2s_v5"
+    zone                          = "2"
     storage_mb                    = 32768
     db-name                       = "nextops-dev-db"
     start_ip_address              = "0.0.0.0"
@@ -105,3 +109,4 @@ postgresql_server = {
     firewall_rule_name            = "allow-self-hosted-agent"
   }
 }
+*/

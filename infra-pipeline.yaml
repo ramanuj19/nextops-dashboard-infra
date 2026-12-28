@@ -1,150 +1,155 @@
-trigger: none
-#  branches:
-#    include:
-#      - main 
 
+trigger:
+  branches:
+    include:
+      - feature/*
+      - develop
+      - release/*
+      - main
 pool:
   name: agentdevopsinsider
 
-parameters:
-- name: environment
-  displayName: Select environment
-  type: string
-  default: dev
-  values:
-  - dev
-  - qa
-  - prod
-
 variables:
-  workdir: '$(System.DefaultWorkingDirectory)/Parent_modules/${{ parameters.environment }}'
+- ${{ if startsWith(variables['Build.SourceBranch'], 'refs/heads/release/') }}:
+  - name: environment
+    value: qa
 
+- ${{ elseif eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+  - name: environment
+    value: prod
+
+- ${{ else }}:
+  - name: environment
+    value: dev
+
+- name: workdir
+  value: '$(System.DefaultWorkingDirectory)/Parent_modules/$(environment)'
 stages:
-
-# Stage 1: Init, Validate, Format and Plan
-- stage: Init_validate_plan
-  displayName: Init, Validate, Format and Plan
-
-  jobs:
-  - job: Init_validate_plan
-    displayName: Init, Validate, Format and Plan
-
+  - stage: Init_validate_plan
+    displayName: 'Init, Validate, Format and Plan'
+    jobs:
+      - job: Init_validate_plan
+        displayName: 'Init, Validate, Format and Plan'
+        condition: |
+          or(
+            startsWith(variables['Build.SourceBranch'], 'refs/heads/feature/'),
+            eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+            startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'),
+            eq(variables['Build.SourceBranch'], 'refs/heads/main')
+          )
+        steps:
+          - task: TerraformTask@5
+            displayName: Terraform Init
+            inputs:
+              provider: azurerm
+              command: init
+              workingDirectory: $(workdir)
+              backendServiceArm: devopsinsider-svc
+              backendAzureRmResourceGroupName: rg-terraform-backend
+              backendAzureRmStorageAccountName: satfnextops2026
+              backendAzureRmContainerName: tfstate
+              backendAzureRmKey: $(environment).tfstate
+          - task: TerraformTask@5
+            displayName: Terraform Validate
+            inputs:
+              provider: azurerm
+              command: validate
+              workingDirectory: $(workdir)
+          - task: TerraformTask@5
+            displayName: Terraform Format Check
+            inputs:
+              provider: azurerm
+              command: custom
+              workingDirectory: $(workdir)
+              commandOptions: '-check -recursive'
+              outputTo: console
+              customCommand: fmt
+              environmentServiceNameAzureRM: devopsinsider-svc
+          - task: TerraformTask@5
+            displayName: Terraform Plan
+            inputs:
+              provider: azurerm
+              command: plan
+              workingDirectory: $(workdir)
+              commandOptions: '-var-file=terraform.tfvars'
+              environmentServiceNameAzureRM: devopsinsider-svc
+  - stage: Manual_Approval
+    displayName: Manual Approval
+    dependsOn: Init_validate_plan
     condition: |
-      or(
-        eq(variables['Build.SourceBranch'], 'refs/heads/feature/code'),
-        eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      and(
+        succeeded(),
+        or(
+          and(
+            eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+            eq(variables['environment'], 'dev')
+          ),
+          and(
+            startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'),
+            eq(variables['environment'], 'qa')
+          ),
+          and(
+            eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+            eq(variables['environment'], 'prod')
+          )
+        )
       )
-
-    steps:
-
-    # Terraform Init
-    - task: TerraformTask@5
-      displayName: Terraform Init
-      inputs:
-        provider: azurerm
-        command: init
-        workingDirectory: '$(workdir)'
-        backendServiceArm: 'devopsinsider-svc'
-        backendAzureRmResourceGroupName: 'rg-terraform-backend'
-        backendAzureRmStorageAccountName: 'satfnextops2026'
-        backendAzureRmContainerName: 'tfstate'
-        backendAzureRmKey: '${{ parameters.environment }}.tfstate'
-
-    # Terraform Validate
-    - task: TerraformTask@5
-      displayName: Terraform Validate
-      inputs:
-        provider: azurerm
-        command: validate
-        workingDirectory: '$(workdir)'
-
-    - task: TerraformTask@5
-      displayName: 'Terraform Format Check'
-      inputs:
-        provider: 'azurerm'
-        command: 'custom'
-        workingDirectory: '$(workdir)'
-        commandOptions: '-check -recursive'
-        outputTo: 'console'
-        customCommand: 'fmt'
-        environmentServiceNameAzureRM: 'devopsinsider-svc'
-    # Terraform Plan
-    - task: TerraformTask@5
-      displayName: Terraform Plan
-      inputs:
-        provider: azurerm
-        command: plan
-        workingDirectory: '$(workdir)'
-        commandOptions: '-var-file=terraform.tfvars'
-        environmentServiceNameAzureRM: 'devopsinsider-svc'
-
-
-# Stage 2: Manual Approval
-- stage: Manual_Approval
-  displayName: Manual Approval
-
-  dependsOn: Init_validate_plan
-
-  condition: |
-    and(
-      succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
-    )
-
-  jobs:
-  - job: Approval
-    displayName: Terraform Apply Approval
-    pool: server
-
-    timeoutInMinutes: 1440
-
-    steps:
-    - task: ManualValidation@1
-      displayName: Manual Validation
-      timeoutInMinutes: 1440
-      inputs:
-        notifyUsers: 'ramanujsingh84@gmail.com'
-        instructions: 'Please review the Terraform Plan and approve Terraform Apply.'
-        onTimeout: reject
-
-
-# Stage 3: Terraform Apply
-- stage: Terraform_Apply
-  displayName: Terraform Apply
-
-  dependsOn: Manual_Approval
-
-  condition: |
-    and(
-      succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
-    )
-
-  jobs:
-  - job: Apply
+    jobs:
+      - job: Approval
+        displayName: Terraform Apply Approval
+        pool: server
+        timeoutInMinutes: 1440
+        steps:
+          - task: ManualValidation@1
+            displayName: Manual Validation
+            timeoutInMinutes: 1440
+            inputs:
+              notifyUsers: ramanujsingh84@gmail.com
+              instructions: Please review the Terraform Plan and approve Terraform Apply.
+              onTimeout: reject
+  - stage: Terraform_Apply
     displayName: Terraform Apply
+    dependsOn: Manual_Approval
+    condition: |
+      and(
+        succeeded(),
+        or(
+          and(
+            eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+            eq(variables['environment'], 'dev')
+          ),
+          and(
+            startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'),
+            eq(variables['environment'], 'qa')
+          ),
+          and(
+            eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+            eq(variables['environment'], 'prod')
+          )
+        )
+      )
+    jobs:
+      - job: Apply
+        displayName: Terraform Apply
+        steps:
+          - task: TerraformTask@5
+            displayName: Terraform Init
+            inputs:
+              provider: azurerm
+              command: init
+              workingDirectory: $(workdir)
+              backendServiceArm: devopsinsider-svc
+              backendAzureRmResourceGroupName: rg-terraform-backend
+              backendAzureRmStorageAccountName: satfnextops2026
+              backendAzureRmContainerName: tfstate
+              backendAzureRmKey: $(environment).tfstate
+          - task: TerraformTask@5
+            displayName: Terraform Apply
+            inputs:
+              provider: azurerm
+              command: apply
+              workingDirectory: $(workdir)
+              commandOptions: '-var-file=terraform.tfvars -auto-approve'
+              environmentServiceNameAzureRM: devopsinsider-svc
 
-    steps:
 
-    # Terraform Init
-    - task: TerraformTask@5
-      displayName: Terraform Init
-      inputs:
-        provider: azurerm
-        command: init
-        workingDirectory: '$(workdir)'
-        backendServiceArm: 'devopsinsider-svc'
-        backendAzureRmResourceGroupName: 'rg-terraform-backend'
-        backendAzureRmStorageAccountName: 'satfnextops2026'
-        backendAzureRmContainerName: 'tfstate'
-        backendAzureRmKey: '${{ parameters.environment }}.tfstate'
-
-    # Terraform Apply
-    - task: TerraformTask@5
-      displayName: Terraform Apply
-      inputs:
-        provider: azurerm
-        command: apply
-        workingDirectory: '$(workdir)'
-        commandOptions: '-var-file=terraform.tfvars -auto-approve'
-        environmentServiceNameAzureRM: 'devopsinsider-svc'
