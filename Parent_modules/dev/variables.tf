@@ -3,5 +3,7 @@ variable "vnet" {}
 variable "subnet" {}
 variable "public_ip" {}
 variable "vm" {}
-variable "postgresql_server" {}
+variable "postgresql_server" {
+  default = {}
+}
 
