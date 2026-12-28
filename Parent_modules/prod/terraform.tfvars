@@ -98,6 +98,7 @@ postgresql_server = {
     administrator_login           = "nextopsadmin"
     administrator_password        = "PassWord!"
     sku_name                      = "B_Standard_B2s"
+    zone                          = "2"
     storage_mb                    = 32768
     db-name                       = "nextops-prod-db"
     start_ip_address              = "0.0.0.0"
