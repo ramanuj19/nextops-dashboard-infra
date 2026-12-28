@@ -27,8 +27,10 @@ module "vm" {
   depends_on = [module.subnet, module.public_ip]
 }
 
+/*
 module "postgresql_server" {
   source            = "../../Child_modules/azurerm_postgresql_flexible_server"
   postgresql_server = var.postgresql_server
   depends_on        = [module.rg]
 }
+*/
