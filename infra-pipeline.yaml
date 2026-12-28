@@ -92,7 +92,8 @@ stages:
   condition: |
     and(
       succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+      eq('${{ parameters.environment }}', 'dev')
     )
 
   jobs:
@@ -118,11 +119,12 @@ stages:
 
   dependsOn: Manual_Approval
 
-  condition: |
-    and(
-      succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
-    )
+condition: |
+  and(
+    succeeded(),
+    eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+    eq('${{ parameters.environment }}', 'dev')
+  )
 
   jobs:
   - job: Apply
