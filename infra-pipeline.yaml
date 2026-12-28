@@ -1,3 +1,4 @@
+
 trigger:
   branches:
     include:
@@ -150,3 +151,5 @@ stages:
               workingDirectory: $(workdir)
               commandOptions: '-var-file=terraform.tfvars -auto-approve'
               environmentServiceNameAzureRM: devopsinsider-svc
+
+
