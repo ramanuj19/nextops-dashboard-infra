@@ -1,7 +1,10 @@
 trigger:
   branches:
     include:
-      - main 
+      - feature/*
+      - develop
+      - release/*
+      - main
 
 pool:
   name: agentdevopsinsider
@@ -31,7 +34,8 @@ stages:
 
     condition: |
       or(
-        eq(variables['Build.SourceBranch'], 'refs/heads/feature/code'),
+        startsWith(variables['Build.SourceBranch'], 'refs/heads/feature/'),
+        eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
         eq(variables['Build.SourceBranch'], 'refs/heads/main')
       )
 
@@ -88,7 +92,8 @@ stages:
   condition: |
     and(
       succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+      eq('${{ parameters.environment }}', 'dev')
     )
 
   jobs:
@@ -114,11 +119,12 @@ stages:
 
   dependsOn: Manual_Approval
 
-  condition: |
-    and(
-      succeeded(),
-      eq(variables['Build.SourceBranch'], 'refs/heads/main')
-    )
+condition: |
+  and(
+    succeeded(),
+    eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+    eq('${{ parameters.environment }}', 'dev')
+  )
 
   jobs:
   - job: Apply
