@@ -1,0 +1,45 @@
+trigger: none
+
+pr: none
+
+parameters:
+  - name: environment
+    displayName: select environment for deploy
+    type: string
+    values:
+      - dev
+      - qa
+      - prod
+  - name: branch
+    displayName: Select branch
+    type: string
+    values:
+      - develop
+      - release/qa-1.0
+      - main
+
+resources:
+ repositories:
+   - repository: pipelineKit
+     type: git
+     name: ramanujdevops/ado-infra-pipeline-kit
+     ref: refs/tags/v1.0.0
+
+variables:
+  - group: terraform-deployment-vars
+
+pool:
+  name: agentdevopsinsider
+
+stages:
+  - template: templates/terraform-stage-pipeline.yml@pipelineKit
+    parameters:
+      environment: ${{ parameters.environment }}
+      workingDirectory: '$(System.DefaultWorkingDirectory)/Parent_modules/${{ parameters.environment }}'
+      serviceConnection: '$(serviceConnection)'
+      backendResourceGroupName: '$(backendResourceGroup)'
+      backendStorageAccountName: '$(backendStorageAccount)'
+      backendContainerName: '$(backendContainer)'
+      notifyUsers: ''
+      agentPool: 'agentdevopsinsider'
+      applyBranch: 'refs/heads/${{ parameters.branch }}'
