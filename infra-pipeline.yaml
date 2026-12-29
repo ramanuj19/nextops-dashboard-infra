@@ -1,11 +1,16 @@
 
-trigger:
-  branches:
-    include:
-      - feature/*
-      - develop
-      - release/*
-      - main
+# trigger:
+#   branches:
+#     include:
+#       - feature/*
+#       - develop
+#       - release/*
+#       - main
+
+trigger: none
+
+pr: none
+
 pool:
   name: agentdevopsinsider
 
