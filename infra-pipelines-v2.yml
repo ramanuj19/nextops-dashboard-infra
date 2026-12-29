@@ -22,7 +22,7 @@ resources:
  repositories:
    - repository: pipelineKit
      type: git
-     name: ramanujdevops/ado-infra-pipeline-kit
+     name: ramanujdevops/ado-infra-pipeline-kit.git
      ref: refs/tags/v1.0.0
 
 variables:
