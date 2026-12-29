@@ -6,6 +6,7 @@ parameters:
   - name: environment
     displayName: select environment for deploy
     type: string
+    default: dev
     values:
       - dev
       - qa
@@ -13,6 +14,7 @@ parameters:
   - name: branch
     displayName: Select branch
     type: string
+    default: develop
     values:
       - develop
       - release/qa-1.0
